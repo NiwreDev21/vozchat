@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>AI Tutor</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0a0a0f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <span class="logo-icon">
+        <span class="msi">smart_toy</span>
+      </span>
+      <span class="logo-text">AI Tutor</span>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" id="settingsBtn" title="Settings">
+        <span class="msi">settings</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CHAT -->
+  <main class="main">
+
+    <!-- AVATAR -->
+    <div class="avatar-container">
+      <div class="avatar-ring" id="avatarRing"></div>
+      <div class="avatar" id="avatar">
+        <div class="avatar-face">
+          <div class="avatar-eyes">
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+          </div>
+          <div class="avatar-mouth" id="avatarMouth"></div>
+        </div>
+      </div>
+      <div class="avatar-status" id="avatarStatus">💤 Idle</div>
+    </div>
+
+    <!-- CONVERSATION BUBBLES -->
+    <div class="chat-area">
+      <div class="bubble-wrapper">
+        <!-- User bubble -->
+        <div class="bubble user-bubble hidden" id="userBubble">
+          <span class="bubble-label">
+            <span class="msi" style="font-size:14px;">person</span> You
+          </span>
+          <span class="bubble-text" id="userText"></span>
+        </div>
+        <!-- AI bubble -->
+        <div class="bubble ai-bubble hidden" id="aiBubble">
+          <span class="bubble-label">
+            <span class="msi" style="font-size:14px;">smart_toy</span> Tutor
+          </span>
+          <span class="bubble-text" id="aiText"></span>
+        </div>
+        <!-- Empty state -->
+        <div class="empty-state" id="emptyState">
+          <span class="empty-icon">
+            <span class="msi" style="font-size:48px;">record_voice_over</span>
+          </span>
+          <p>Press the mic to start a conversation</p>
+          <small>Speak naturally and the tutor will respond</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <button class="mic-btn" id="micBtn">
+        <span class="msi mic-icon" id="micIcon">mic</span>
+      </button>
+      <span class="control-hint" id="controlHint">🎙️ Tap to speak</span>
+    </div>
+
+  </main>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-overlay hidden" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3><span class="msi">settings</span> Settings</h3>
+        <button class="modal-close" id="closeSettings">
+          <span class="msi">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <!-- SYSTEM PROMPT -->
+        <div class="setting-group">
+          <label class="setting-label">
+            <span class="msi" style="font-size:18px;">edit_note</span> System Prompt
+          </label>
+          <textarea id="systemPrompt" rows="8" class="input-field" 
+            placeholder="Instructions for the AI tutor..."></textarea>
+          <small class="setting-hint">
+            How the tutor should behave, speak, and respond.
+          </small>
+        </div>
+        
+        <div class="setting-divider"></div>
+        
+        <!-- API KEY -->
+        <div class="setting-group">
+          <label class="setting-label">
+            <span class="msi" style="font-size:18px;">key</span> API Key
+          </label>
+          <div class="key-input-wrap">
+            <input type="password" id="apiKeyInput" class="input-field" placeholder="Paste your Gemini API key">
+            <button class="key-toggle" id="keyToggle">
+              <span class="msi">visibility</span>
+            </button>
+          </div>
+          <small class="setting-hint">
+            Get a free key from <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a>
+          </small>
+        </div>
+        
+        <!-- PROVIDER -->
+        <div class="setting-group">
+          <label class="setting-label">
+            <span class="msi" style="font-size:18px;">cloud</span> Provider
+          </label>
+          <div class="radio-group">
+            <label class="radio-label">
+              <input type="radio" name="provider" value="own" checked>
+              <span><span class="msi" style="font-size:16px;">vpn_key</span> My API Key</span>
+            </label>
+            <label class="radio-label">
+              <input type="radio" name="provider" value="developer">
+              <span><span class="msi" style="font-size:16px;">bolt</span> Free Tier</span>
+            </label>
+          </div>
+        </div>
+        
+        <!-- PROMPT PREVIEW -->
+        <div class="setting-group" style="background:var(--surface);border-radius:10px;padding:12px;">
+          <label class="setting-label" style="font-size:11px;color:var(--text3);">
+            <span class="msi" style="font-size:14px;">preview</span> Current Prompt Preview
+          </label>
+          <div id="promptPreview" style="font-size:13px;color:var(--text2);line-height:1.5;max-height:60px;overflow:hidden;text-overflow:ellipsis;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="closeSettingsBtn">
+          <span class="msi">close</span> Close
+        </button>
+        <button class="btn btn-primary" id="saveSettings">
+          <span class="msi">save</span> Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
